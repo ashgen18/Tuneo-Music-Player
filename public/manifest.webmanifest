@@ -1,0 +1,64 @@
+{
+  "name": "Tuneo — offline music player",
+  "short_name": "Tuneo",
+  "description": "Import your own MP3s and listen offline. Your library lives in your browser, never on a server.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#221a33",
+  "theme_color": "#221a33",
+  "categories": ["music", "entertainment", "utilities"],
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/icons/pwa-64x64.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/maskable-icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add music",
+      "short_name": "Upload",
+      "description": "Import MP3 files into your library",
+      "url": "/upload"
+    },
+    {
+      "name": "All songs",
+      "short_name": "Songs",
+      "description": "Browse your library",
+      "url": "/songs"
+    },
+    {
+      "name": "Now playing",
+      "short_name": "Playing",
+      "description": "Open the full-screen player",
+      "url": "/now-playing"
+    }
+  ]
+}

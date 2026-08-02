@@ -1,0 +1,177 @@
+@import 'tailwindcss';
+
+/*
+ * Tailwind v4 is CSS-first: the theme lives here instead of in a
+ * tailwind.config.ts, and `@theme inline` turns each variable into a utility
+ * (e.g. `--color-surface` -> `bg-surface`, `text-surface`, `border-surface`).
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-elevated: var(--elevated);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--danger);
+
+  --font-sans:
+    'Inter var', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    sans-serif;
+
+  --radius-card: 0.875rem;
+}
+
+:root {
+  color-scheme: light;
+
+  --canvas: oklch(0.98 0.004 260);
+  --surface: oklch(1 0 0);
+  --surface-hover: oklch(0.955 0.006 260);
+  --elevated: oklch(1 0 0);
+  --line: oklch(0.9 0.008 260);
+  --ink: oklch(0.21 0.02 265);
+  --ink-muted: oklch(0.48 0.02 265);
+  --ink-subtle: oklch(0.62 0.018 265);
+  --accent: oklch(0.55 0.21 292);
+  --accent-hover: oklch(0.48 0.21 292);
+  --accent-ink: oklch(0.99 0 0);
+  --danger: oklch(0.55 0.21 25);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --canvas: oklch(0.16 0.012 265);
+  --surface: oklch(0.21 0.014 265);
+  --surface-hover: oklch(0.26 0.016 265);
+  --elevated: oklch(0.24 0.015 265);
+  --line: oklch(0.32 0.016 265);
+  --ink: oklch(0.97 0.004 265);
+  --ink-muted: oklch(0.75 0.012 265);
+  --ink-subtle: oklch(0.62 0.014 265);
+  --accent: oklch(0.72 0.18 292);
+  --accent-hover: oklch(0.78 0.17 292);
+  --accent-ink: oklch(0.15 0.02 292);
+  --danger: oklch(0.68 0.19 25);
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  /*
+   * One consistent focus ring for every interactive element. `:focus-visible`
+   * keeps it off for mouse users without hiding it from keyboard users.
+   */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    @apply outline-accent outline-2 outline-offset-2;
+  }
+
+  /* Respect the OS "reduce motion" setting everywhere, including libraries. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Scrollbars that fade into the surface rather than interrupting it. */
+  .scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  .scroll-area::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scroll-area::-webkit-scrollbar-thumb {
+    background-color: var(--line);
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  .scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Range inputs (seek + volume) styled consistently across engines. */
+  .slider {
+    @apply h-1 w-full cursor-pointer appearance-none rounded-full bg-transparent;
+  }
+  .slider::-webkit-slider-runnable-track {
+    @apply h-1 rounded-full;
+    background: linear-gradient(
+      to right,
+      var(--accent) var(--progress, 0%),
+      var(--line) var(--progress, 0%)
+    );
+  }
+  .slider::-moz-range-track {
+    @apply h-1 rounded-full;
+    background: linear-gradient(
+      to right,
+      var(--accent) var(--progress, 0%),
+      var(--line) var(--progress, 0%)
+    );
+  }
+  .slider::-webkit-slider-thumb {
+    @apply bg-ink size-3 appearance-none rounded-full border-0 opacity-0 transition-opacity;
+    margin-top: -0.25rem;
+  }
+  .slider::-moz-range-thumb {
+    @apply bg-ink size-3 appearance-none rounded-full border-0 opacity-0 transition-opacity;
+  }
+  .slider:hover::-webkit-slider-thumb,
+  .slider:focus-visible::-webkit-slider-thumb {
+    @apply opacity-100;
+  }
+  .slider:hover::-moz-range-thumb,
+  .slider:focus-visible::-moz-range-thumb {
+    @apply opacity-100;
+  }
+
+  .skip-link {
+    @apply bg-accent text-accent-ink sr-only rounded-md px-4 py-2 font-medium;
+  }
+  .skip-link:focus {
+    @apply not-sr-only fixed top-3 left-3 z-100;
+  }
+}
+
+/* Marquee for long titles in the compact player bar. */
+@keyframes tuneo-marquee {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+  85%,
+  100% {
+    transform: translateX(calc(-100% + var(--marquee-visible, 100%)));
+  }
+}

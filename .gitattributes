@@ -1,0 +1,3 @@
+# Keep LF in the repo on every platform, so Prettier's check doesn't flip
+# depending on who cloned it. `text=auto` still leaves binaries alone.
+* text=auto eol=lf

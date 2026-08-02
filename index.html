@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Tuneo — your offline music library</title>
+    <meta
+      name="description"
+      content="Tuneo is an offline-first music player. Import your own MP3s, keep them in your browser, and listen anywhere — no account, no server."
+    />
+
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180x180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tuneo" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#221a33" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf9fc" media="(prefers-color-scheme: light)" />
+
+    <script>
+      // Set the theme before first paint so the app never flashes the wrong
+      // colours. IndexedDB holds the real preference; this mirror is written by
+      // src/hooks/useTheme.ts.
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('tuneo:theme') || 'system'
+          var dark =
+            stored === 'dark' ||
+            (stored === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.classList.toggle('dark', dark)
+        } catch (e) {
+          /* keep the default dark class */
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 2rem; font-family: system-ui, sans-serif">
+        Tuneo needs JavaScript to read your music library from browser storage.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
