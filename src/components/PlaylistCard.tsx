@@ -1,6 +1,6 @@
-import { Music4, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import { Link } from 'react-router'
-import { Artwork } from './Artwork'
+import { PlaylistArtwork } from './PlaylistArtwork'
 import { useTracksByIds } from '../hooks/useIndexedDb'
 import { formatTime } from '../lib/audio'
 import type { Playlist } from '../types'
@@ -19,29 +19,7 @@ export function PlaylistCard({ playlist, onPlay }: PlaylistCardProps) {
   return (
     <div className="group bg-surface hover:bg-surface-hover rounded-card relative p-4 transition-colors">
       <div className="bg-surface-hover mb-4 aspect-square overflow-hidden rounded-lg">
-        {preview && preview.length > 0 ? (
-          <div className="grid size-full grid-cols-2 grid-rows-2">
-            {Array.from({ length: 4 }, (_, i) => {
-              const track = preview[i % preview.length]
-              return track ? (
-                <Artwork
-                  key={i}
-                  blobId={track.artworkBlobId}
-                  seed={`${track.album}|${track.artist}`}
-                  label={track.album}
-                  className="size-full"
-                  rounded="rounded-none"
-                />
-              ) : (
-                <div key={i} className="bg-surface-hover" />
-              )
-            })}
-          </div>
-        ) : (
-          <div className="text-ink-subtle grid size-full place-items-center">
-            <Music4 className="size-8" aria-hidden="true" />
-          </div>
-        )}
+        <PlaylistArtwork playlist={playlist} tracks={preview ?? []} />
       </div>
 
       <h3 className="text-ink truncate font-semibold">

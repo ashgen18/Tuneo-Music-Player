@@ -51,6 +51,8 @@ export interface Playlist {
   id: string
   name: string
   trackIds: string[]
+  /** Optional custom cover; when set, cards prefer this over the track mosaic. */
+  artworkBlobId?: string
   createdAt: number
   updatedAt: number
 }

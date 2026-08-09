@@ -1,18 +1,31 @@
-import { ArrowLeft, ListMusic, Pencil, Play, Plus, Shuffle, Trash2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import {
+  ArrowLeft,
+  ImagePlus,
+  ImageOff,
+  ListMusic,
+  Pencil,
+  Play,
+  Plus,
+  Shuffle,
+  Trash2,
+} from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { Artwork } from '../components/Artwork'
 import { Button, IconButton } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
 import { Modal } from '../components/Modal'
+import { PlaylistArtwork } from '../components/PlaylistArtwork'
 import { SearchBar } from '../components/SearchBar'
 import { SongRow } from '../components/SongList'
 import { SortableList } from '../components/SortableList'
 import {
+  clearPlaylistArtwork,
   deletePlaylist,
   removeTrackFromPlaylist,
   renamePlaylist,
+  setPlaylistArtwork,
   setPlaylistTrackIds,
   toUserMessage,
 } from '../db/indexedDb'
@@ -20,6 +33,9 @@ import { usePlaylist, useTracks, useTracksByIds } from '../hooks/useIndexedDb'
 import { usePlayer } from '../hooks/usePlayer'
 import { formatTime } from '../lib/audio'
 import type { Track } from '../types'
+
+/** Keep playlist covers small enough for IndexedDB; anything bigger is almost certainly a photo dump. */
+const MAX_COVER_BYTES = 8 * 1024 * 1024
 
 export default function PlaylistDetail() {
   const { playlistId } = useParams<{ playlistId: string }>()
@@ -31,6 +47,7 @@ export default function PlaylistDetail() {
   const [renaming, setRenaming] = useState(false)
   const [draftName, setDraftName] = useState('')
   const [addingSongs, setAddingSongs] = useState(false)
+  const coverInputRef = useRef<HTMLInputElement>(null)
 
   const trackIds = useMemo(() => playlist?.trackIds ?? [], [playlist])
   const loadedTracks = useTracksByIds(trackIds)
@@ -144,6 +161,35 @@ export default function PlaylistDetail() {
     void navigate('/playlists')
   }
 
+  const onCoverPicked = async (file: File | undefined) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      toast.error('Pick an image file (JPEG, PNG, WebP, …).')
+      return
+    }
+    if (file.size > MAX_COVER_BYTES) {
+      toast.error('That image is too large', {
+        description: 'Playlist covers must be 8 MB or smaller.',
+      })
+      return
+    }
+    try {
+      await setPlaylistArtwork(playlist.id, file)
+      toast.success('Playlist cover updated')
+    } catch (error) {
+      toast.error(toUserMessage(error))
+    }
+  }
+
+  const removeCover = async () => {
+    try {
+      await clearPlaylistArtwork(playlist.id)
+      toast.success('Playlist cover removed')
+    } catch (error) {
+      toast.error(toUserMessage(error))
+    }
+  }
+
   return (
     <>
       {/* --- Header --- */}
@@ -158,30 +204,7 @@ export default function PlaylistDetail() {
 
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
           <div className="bg-surface size-36 shrink-0 overflow-hidden rounded-xl shadow-xl sm:size-48">
-            {orderedTracks.length > 0 ? (
-              <div className="grid size-full grid-cols-2 grid-rows-2">
-                {Array.from({ length: 4 }, (_, i) => {
-                  const track = orderedTracks[i % orderedTracks.length]
-                  return track ? (
-                    <Artwork
-                      key={i}
-                      blobId={track.artworkBlobId}
-                      seed={`${track.album}|${track.artist}`}
-                      label={track.album}
-                      className="size-full"
-                      rounded="rounded-none"
-                      textClassName="text-base"
-                    />
-                  ) : (
-                    <div key={i} className="bg-surface-hover" />
-                  )
-                })}
-              </div>
-            ) : (
-              <div className="text-ink-subtle grid size-full place-items-center">
-                <ListMusic className="size-10" aria-hidden="true" />
-              </div>
-            )}
+            <PlaylistArtwork playlist={playlist} tracks={orderedTracks.slice(0, 4)} large />
           </div>
 
           <div className="min-w-0 flex-1">
@@ -225,6 +248,26 @@ export default function PlaylistDetail() {
                 <Plus className="size-4" aria-hidden="true" />
                 Add songs
               </Button>
+              <Button onClick={() => coverInputRef.current?.click()}>
+                <ImagePlus className="size-4" aria-hidden="true" />
+                {playlist.artworkBlobId ? 'Change cover' : 'Set cover'}
+              </Button>
+              {playlist.artworkBlobId ? (
+                <IconButton label="Remove playlist cover" onClick={() => void removeCover()}>
+                  <ImageOff className="size-4" aria-hidden="true" />
+                </IconButton>
+              ) : null}
+              <input
+                ref={coverInputRef}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
+                  void onCoverPicked(file)
+                  event.target.value = ''
+                }}
+              />
               <IconButton
                 label="Rename playlist"
                 onClick={() => {

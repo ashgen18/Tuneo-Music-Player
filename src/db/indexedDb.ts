@@ -152,6 +152,10 @@ export function artworkBlobId(trackId: string): string {
   return `art:${trackId}`
 }
 
+export function playlistArtworkBlobId(playlistId: string): string {
+  return `art:playlist:${playlistId}`
+}
+
 export async function putBlob(id: string, type: BlobKind, blob: Blob): Promise<string> {
   await guardQuota(() =>
     db.blobs.put({
@@ -301,8 +305,46 @@ export async function renamePlaylist(id: string, name: string): Promise<void> {
   )
 }
 
+/** Store (or replace) a custom cover image for a playlist. */
+export async function setPlaylistArtwork(id: string, image: Blob): Promise<void> {
+  const artId = playlistArtworkBlobId(id)
+  await guardQuota(() =>
+    db.transaction('rw', db.playlists, db.blobs, async () => {
+      const playlist = await db.playlists.get(id)
+      if (!playlist) throw new Error('Playlist not found.')
+      await db.blobs.put({
+        id: artId,
+        type: 'artwork',
+        blob: image,
+        mimeType: image.type || 'image/jpeg',
+        size: image.size,
+        createdAt: Date.now(),
+      })
+      await db.playlists.update(id, { artworkBlobId: artId, updatedAt: Date.now() })
+    }),
+  )
+}
+
+/** Remove a custom playlist cover and free its blob. */
+export async function clearPlaylistArtwork(id: string): Promise<void> {
+  await db.transaction('rw', db.playlists, db.blobs, async () => {
+    const playlist = await db.playlists.get(id)
+    if (!playlist) return
+    const artId = playlist.artworkBlobId ?? playlistArtworkBlobId(id)
+    await db.blobs.delete(artId)
+    // Dexie `update` ignores `undefined`, so rewrite the row without the field.
+    const { artworkBlobId: _removed, ...rest } = playlist
+    await db.playlists.put({ ...rest, updatedAt: Date.now() })
+  })
+}
+
 export async function deletePlaylist(id: string): Promise<void> {
-  await db.playlists.delete(id)
+  await db.transaction('rw', db.playlists, db.blobs, async () => {
+    const playlist = await db.playlists.get(id)
+    if (playlist?.artworkBlobId) await db.blobs.delete(playlist.artworkBlobId)
+    await db.blobs.delete(playlistArtworkBlobId(id))
+    await db.playlists.delete(id)
+  })
 }
 
 /** Append tracks, skipping ones already in the playlist. Returns how many stuck. */
