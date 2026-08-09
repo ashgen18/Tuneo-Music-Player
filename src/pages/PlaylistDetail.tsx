@@ -203,8 +203,13 @@ export default function PlaylistDetail() {
         </Link>
 
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
-          <div className="bg-surface size-36 shrink-0 overflow-hidden rounded-xl shadow-xl sm:size-48">
-            <PlaylistArtwork playlist={playlist} tracks={orderedTracks.slice(0, 4)} large />
+          <div className="bg-surface relative size-36 shrink-0 overflow-hidden rounded-xl shadow-xl sm:size-48">
+            <PlaylistArtwork
+              playlist={playlist}
+              tracks={orderedTracks.slice(0, 4)}
+              className="absolute inset-0"
+              large
+            />
           </div>
 
           <div className="min-w-0 flex-1">

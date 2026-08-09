@@ -18,8 +18,12 @@ export function PlaylistCard({ playlist, onPlay }: PlaylistCardProps) {
 
   return (
     <div className="group bg-surface hover:bg-surface-hover rounded-card relative p-4 transition-colors">
-      <div className="bg-surface-hover mb-4 aspect-square overflow-hidden rounded-lg">
-        <PlaylistArtwork playlist={playlist} tracks={preview ?? []} />
+      <div className="bg-surface-hover relative mb-4 aspect-square overflow-hidden rounded-lg">
+        <PlaylistArtwork
+          playlist={playlist}
+          tracks={preview ?? []}
+          className="absolute inset-0"
+        />
       </div>
 
       <h3 className="text-ink truncate font-semibold">

@@ -41,7 +41,12 @@ export const Artwork = memo(function Artwork({
         loading="lazy"
         decoding="async"
         draggable={false}
-        className={clsx('bg-surface object-cover', rounded, className)}
+        className={clsx(
+          // Fill the parent box and crop; never let intrinsic PNG size stretch the layout.
+          'bg-surface h-full w-full max-h-full max-w-full object-cover object-center',
+          rounded,
+          className,
+        )}
       />
     )
   }
