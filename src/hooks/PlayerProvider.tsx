@@ -278,12 +278,37 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   // --- load the active track ----------------------------------------------
 
+  const previewUrl = currentTrack?.previewUrl
   const audioBlobId = currentTrack?.audioBlobId
   const currentTrackTitle = currentTrack?.title
 
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
+
+    const tryAutoPlay = () => {
+      if (!shouldAutoPlayRef.current) return
+      audio.play().catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'NotAllowedError') return
+        setPlaybackError(
+          previewUrl
+            ? 'Preview playback failed. Check your network connection.'
+            : 'Playback failed. The audio file may be corrupted.',
+        )
+      })
+    }
+
+    // Remote 30s clips (iTunes etc.): play straight from the URL — no blob.
+    if (previewUrl) {
+      audio.src = previewUrl
+      audio.load()
+      setPlaybackError(null)
+      tryAutoPlay()
+      return () => {
+        audio.removeAttribute('src')
+        audio.load()
+      }
+    }
 
     if (!audioBlobId) {
       audio.removeAttribute('src')
@@ -307,12 +332,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         audio.src = acquireObjectUrl(acquired, blob)
         audio.load()
         setPlaybackError(null)
-        if (shouldAutoPlayRef.current) {
-          audio.play().catch((err: unknown) => {
-            if (err instanceof DOMException && err.name === 'NotAllowedError') return
-            setPlaybackError('Playback failed. The audio file may be corrupted.')
-          })
-        }
+        tryAutoPlay()
       })
       .catch(() => {
         if (!cancelled) setPlaybackError('Could not read that track from storage.')
@@ -322,7 +342,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       cancelled = true
       if (acquired) releaseObjectUrl(acquired)
     }
-  }, [audioBlobId, currentTrackTitle])
+  }, [previewUrl, audioBlobId, currentTrackTitle])
 
   // --- audio element events -----------------------------------------------
 

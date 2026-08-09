@@ -20,5 +20,11 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "src/lib/queue.ts", "src/lib/queue.selfcheck.ts"]
+  "include": [
+    "vite.config.ts",
+    "src/lib/queue.ts",
+    "src/lib/queue.selfcheck.ts",
+    "src/lib/itunesPreviewCore.ts",
+    "src/lib/itunesPreview.selfcheck.ts"
+  ]
 }

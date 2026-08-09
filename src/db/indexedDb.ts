@@ -196,7 +196,8 @@ export async function trackExists(id: string): Promise<boolean> {
 
 export interface NewTrackInput {
   track: Omit<Track, 'createdAt' | 'updatedAt' | 'audioBlobId' | 'artworkBlobId'>
-  audio: Blob
+  /** Required unless `track.previewUrl` is set. */
+  audio?: Blob
   artwork?: Blob
 }
 
@@ -205,10 +206,14 @@ export interface NewTrackInput {
  * leave a track row pointing at audio that was never stored.
  */
 export async function addTrack({ track, audio, artwork }: NewTrackInput): Promise<Track> {
+  if (!audio && !track.previewUrl) {
+    throw new Error('Track needs local audio or a previewUrl.')
+  }
+
   const now = Date.now()
   const record: Track = {
     ...track,
-    audioBlobId: audioBlobId(track.id),
+    audioBlobId: audio ? audioBlobId(track.id) : undefined,
     artworkBlobId: artwork ? artworkBlobId(track.id) : undefined,
     createdAt: now,
     updatedAt: now,
@@ -216,14 +221,16 @@ export async function addTrack({ track, audio, artwork }: NewTrackInput): Promis
 
   await guardQuota(() =>
     db.transaction('rw', db.tracks, db.blobs, async () => {
-      await db.blobs.put({
-        id: record.audioBlobId,
-        type: 'audio',
-        blob: audio,
-        mimeType: audio.type || 'audio/mpeg',
-        size: audio.size,
-        createdAt: now,
-      })
+      if (audio && record.audioBlobId) {
+        await db.blobs.put({
+          id: record.audioBlobId,
+          type: 'audio',
+          blob: audio,
+          mimeType: audio.type || 'audio/mpeg',
+          size: audio.size,
+          createdAt: now,
+        })
+      }
       if (artwork && record.artworkBlobId) {
         await db.blobs.put({
           id: record.artworkBlobId,

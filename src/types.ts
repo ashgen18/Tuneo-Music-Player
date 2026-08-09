@@ -30,8 +30,17 @@ export interface Track {
   year?: number
   genre?: string
   trackNo?: number
-  audioBlobId: string
+  /**
+   * Local audio blob id. Optional when `previewUrl` is set (remote 30s clip).
+   * At least one of `audioBlobId` / `previewUrl` must be present for playback.
+   */
+  audioBlobId?: string
   artworkBlobId?: string
+  /**
+   * Remote preview clip (typically ~30s from iTunes). Needs network; not
+   * cached in IndexedDB. Preferred over `audioBlobId` when both exist.
+   */
+  previewUrl?: string
   fileName: string
   fileSize: number
   createdAt: number

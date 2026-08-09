@@ -120,11 +120,18 @@ export async function applyImport(backup: LibraryExport): Promise<ImportSummary>
 
   const linkable: Track[] = []
   for (const track of backup.tracks) {
-    if (await hasBlob(track.audioBlobId ?? `audio:${track.id}`)) {
+    const blobId = track.audioBlobId ?? (track.previewUrl ? undefined : `audio:${track.id}`)
+    const hasAudio = track.previewUrl
+      ? true
+      : blobId
+        ? await hasBlob(blobId)
+        : false
+
+    if (hasAudio) {
       const hasArt = track.artworkBlobId ? await hasBlob(track.artworkBlobId) : false
       linkable.push({
         ...track,
-        audioBlobId: track.audioBlobId ?? `audio:${track.id}`,
+        audioBlobId: track.previewUrl ? track.audioBlobId : (blobId ?? `audio:${track.id}`),
         artworkBlobId: hasArt ? track.artworkBlobId : undefined,
         updatedAt: Date.now(),
       })

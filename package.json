@@ -12,7 +12,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node src/lib/queue.selfcheck.ts",
+    "test": "node src/lib/queue.selfcheck.ts && node src/lib/itunesPreview.selfcheck.ts",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "icons": "npx @vite-pwa/assets-generator --preset minimal-2023 public/icons/icon.svg"
   },

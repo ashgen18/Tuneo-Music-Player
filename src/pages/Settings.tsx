@@ -3,6 +3,7 @@ import {
   Download,
   FlaskConical,
   HardDrive,
+  Headphones,
   Monitor,
   Moon,
   ShieldCheck,
@@ -19,6 +20,7 @@ import { usePlaylists, useStorageUsage, useTracks } from '../hooks/useIndexedDb'
 import { useTheme } from '../hooks/useTheme'
 import { applyImport, downloadExport, parseExport } from '../lib/backup'
 import { isDemoSeedEnabled, seedDemoLibrary } from '../lib/demoSeed'
+import { importTop50PreviewClips } from '../lib/itunesPreview'
 import { formatBytes } from '../lib/audio'
 import type { ThemePreference } from '../types'
 
@@ -103,6 +105,39 @@ export default function Settings() {
         added > 0 ? `Added ${added} demo songs and 2 playlists` : 'Demo library already loaded',
         { description: skipped > 0 ? `${skipped} demo songs were already present.` : undefined },
       )
+      refresh()
+    } catch (error) {
+      toast.error(toUserMessage(error))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const importPreviews = async () => {
+    setBusy('previews')
+    try {
+      const { added, skipped, missing, missingTitles } = await importTop50PreviewClips()
+      if (added === 0 && skipped === 0) {
+        toast.error('No preview clips could be imported', {
+          description: missingTitles.slice(0, 3).join(', ') || 'iTunes returned no matches.',
+        })
+      } else {
+        toast.success(
+          added > 0
+            ? `Added ${added} preview clips and a playlist`
+            : 'Preview clips already in your library',
+          {
+            description: [
+              skipped > 0 ? `${skipped} already present` : null,
+              missing > 0 ? `${missing} not found on iTunes` : null,
+              'Clips are ~30s and need network to play.',
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            duration: 8000,
+          },
+        )
+      }
       refresh()
     } catch (error) {
       toast.error(toUserMessage(error))
@@ -228,6 +263,21 @@ export default function Settings() {
               Delete everything
             </Button>
           </div>
+        </Section>
+
+        <Section
+          title="Preview clips"
+          description="Pull ~30 second previews from Apple's public iTunes Search API. These are not full songs — they stream from Apple and need a network connection to play."
+        >
+          <Button onClick={() => void importPreviews()} disabled={busy !== null}>
+            <Headphones className="size-4" aria-hidden="true" />
+            {busy === 'previews' ? 'Importing previews…' : 'Import top 50 preview clips'}
+          </Button>
+          <p className="text-ink-muted mt-3 text-xs">
+            Searches iTunes for a curated all-time hits list, adds matching preview tracks with
+            artwork, and creates a “Top 50 — preview clips” playlist. Safe to run twice — duplicates
+            are skipped.
+          </p>
         </Section>
 
         {/* --- Dev tools --- */}

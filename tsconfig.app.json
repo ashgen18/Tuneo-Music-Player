@@ -29,5 +29,5 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
-  "exclude": ["src/sw.ts", "src/lib/queue.selfcheck.ts"]
+  "exclude": ["src/sw.ts", "src/lib/queue.selfcheck.ts", "src/lib/itunesPreview.selfcheck.ts"]
 }
