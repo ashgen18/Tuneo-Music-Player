@@ -2,8 +2,8 @@
  * Playlist cover: custom image when set, otherwise a 2×2 mosaic of the first
  * tracks' artwork (or a music-note placeholder when the playlist is empty).
  *
- * Custom covers are positioned absolutely inside a sized parent so large PNGs
- * cannot blow past the square tile — `object-cover` crops to fill.
+ * Custom covers use `object-contain` so text on the PNG stays fully visible
+ * inside the square tile (letterboxed on a black background when needed).
  */
 
 import { clsx } from 'clsx'
@@ -30,7 +30,7 @@ export function PlaylistArtwork({
 
   if (playlist.artworkBlobId) {
     return (
-      <div className={shell}>
+      <div className={clsx(shell, 'bg-black')}>
         <Artwork
           blobId={playlist.artworkBlobId}
           seed={playlist.name}
@@ -38,6 +38,7 @@ export function PlaylistArtwork({
           className="absolute inset-0 size-full"
           rounded="rounded-none"
           textClassName={large ? 'text-2xl' : 'text-xs'}
+          fit="contain"
         />
       </div>
     )

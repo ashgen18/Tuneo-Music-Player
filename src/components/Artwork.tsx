@@ -21,6 +21,11 @@ export interface ArtworkProps {
   /** Placeholder initials scale with the tile; set for large renders. */
   textClassName?: string
   rounded?: string
+  /**
+   * `cover` (default) fills and crops — good for album tiles.
+   * `contain` shows the whole image letterboxed — use for playlist covers with text.
+   */
+  fit?: 'cover' | 'contain'
 }
 
 export const Artwork = memo(function Artwork({
@@ -30,6 +35,7 @@ export const Artwork = memo(function Artwork({
   className,
   textClassName = 'text-xs',
   rounded = 'rounded-md',
+  fit = 'cover',
 }: ArtworkProps) {
   const url = useBlobUrl(blobId)
 
@@ -42,8 +48,8 @@ export const Artwork = memo(function Artwork({
         decoding="async"
         draggable={false}
         className={clsx(
-          // Fill the parent box and crop; never let intrinsic PNG size stretch the layout.
-          'bg-surface h-full w-full max-h-full max-w-full object-cover object-center',
+          'h-full w-full max-h-full max-w-full object-center',
+          fit === 'contain' ? 'bg-black object-contain' : 'bg-surface object-cover',
           rounded,
           className,
         )}
